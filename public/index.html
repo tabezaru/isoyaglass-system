@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>破棄欠点集計 入力フォーム</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header>
+    <h1>ライン別直別 破棄欠点集計システム</h1>
+    <a href="/admin">管理者メニュー →</a>
+  </header>
+
+  <main>
+    <div id="alertBox" class="alert"></div>
+
+    <form id="submitForm" novalidate>
+
+      <!-- 基本情報 -->
+      <div class="card">
+        <h2>基本情報</h2>
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
+          <div class="form-group">
+            <label for="production_date">生産年月日 *</label>
+            <input type="date" id="production_date" name="production_date" required>
+          </div>
+          <div class="form-group">
+            <label for="shift">直 *</label>
+            <select id="shift" name="shift" required>
+              <option value="">選択してください</option>
+              <option value="1直">1直</option>
+              <option value="2直">2直</option>
+              <option value="3直">3直</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="line">ライン *</label>
+            <select id="line" name="line" required>
+              <option value="">選択してください</option>
+              <option value="1F">1F</option>
+              <option value="2F">2F</option>
+              <option value="3F">3F</option>
+            </select>
+          </div>
+        </div>
+        <div class="night-notice" id="nightShiftNotice">
+          ⚠️ 3直で深夜0時〜5時59分に送信する場合、生産日付は前日として登録されます。
+        </div>
+      </div>
+
+      <!-- 便ごとの入力エリア -->
+      <div id="bensContainer"></div>
+
+      <!-- 便を追加ボタン -->
+      <button type="button" class="btn-add-slot" id="addBenBtn">
+        ＋ 瓶を追加
+      </button>
+
+      <!-- この直の合計（リアルタイム） -->
+      <div class="card" id="totalCard" style="display:none">
+        <h2>この直の合計</h2>
+        <div class="totals-grid" id="totalsDisplay"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+        送信する
+      </button>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="progress-label" id="progressLabel">送信中...</div>
+      </div>
+
+    </form>
+  </main>
+
+  <!-- OCR確認ダイアログ -->
+  <div id="ocrDialog" class="dialog-overlay" style="display:none">
+    <div class="dialog-box">
+      <h3 class="dialog-title">手書き表の読み取り結果</h3>
+      <div id="ocrDialogBody"></div>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" id="ocrApplyBtn">この値を反映する</button>
+        <button type="button" class="btn" style="background:#f3f4f6;color:#374151" onclick="closeOcrDialog()">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/form.js"></script>
+</body>
+</html>

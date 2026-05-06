@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理者メニュー - 破棄欠点集計</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .report-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 12px; }
+    .report-table th, .report-table td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: center; }
+    .report-table th { background: #f3f4f6; font-weight: 700; position: sticky; top: 0; }
+    .report-table .row-line { background: #e0e7ff; font-weight: 700; }
+    .report-table .row-shift { background: #f3f4f6; }
+    .report-table .row-total { background: #fef9c3; font-weight: 700; }
+    .table-scroll { overflow-x: auto; }
+    .date-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .date-nav input { padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 1rem; }
+    .empty-msg { text-align: center; color: #6b7280; padding: 40px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>管理者メニュー</h1>
+    <a href="/">← 入力フォームへ</a>
+  </header>
+
+  <main>
+    <div id="alertBox" class="alert"></div>
+
+    <div class="card">
+      <h2>日別集計レポート</h2>
+      <div class="date-nav">
+        <label for="reportDate">生産日付</label>
+        <input type="date" id="reportDate">
+        <button class="btn btn-primary" onclick="loadReport()">表示</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-success" onclick="downloadPdf()" id="pdfBtn">
+          帳票PDF出力
+        </button>
+      </div>
+
+      <div id="reportArea">
+        <p class="empty-msg">日付を選択してレポートを表示してください。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>データ一覧・修正</h2>
+      <div class="date-nav">
+        <label for="listDate">生産日付</label>
+        <input type="date" id="listDate">
+        <button class="btn btn-primary" onclick="loadList()">検索</button>
+      </div>
+      <div id="listArea">
+        <p class="empty-msg">日付を選択してデータを検索してください。</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/report.js"></script>
+</body>
+</html>

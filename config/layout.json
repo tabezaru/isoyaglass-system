@@ -1,0 +1,14 @@
+{
+  "_comment": "GASの行番号をメタデータとして外部化。line/shiftの組み合わせとスロット数を管理。",
+  "lines": ["1F", "2F", "3F"],
+  "shifts": ["1直", "2直", "3直"],
+  "maxSlotsPerShift": 10,
+  "gasRowMap": {
+    "1F": { "1直": 11, "2直": 13, "3直": 15 },
+    "2F": { "1直": 19, "2直": 21, "3直": 23 },
+    "3F": { "1直": 27, "2直": 29, "3直": 31 }
+  },
+  "nightShiftHourStart": 0,
+  "nightShiftHourEnd": 5,
+  "nightShiftName": "3直"
+}

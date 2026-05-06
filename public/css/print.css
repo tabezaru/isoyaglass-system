@@ -1,0 +1,57 @@
+/* A4横レイアウト - ブラウザ印刷・Puppeteer共通 */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Meiryo', sans-serif;
+  font-size: 9pt;
+  color: #000;
+  background: white;
+}
+
+.report-title {
+  text-align: center;
+  font-size: 13pt;
+  font-weight: bold;
+  margin-bottom: 4mm;
+}
+
+.report-meta {
+  font-size: 9pt;
+  margin-bottom: 4mm;
+  display: flex;
+  justify-content: space-between;
+}
+
+table.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
+
+table.report-table th,
+table.report-table td {
+  border: 1px solid #333;
+  padding: 3px 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+table.report-table th {
+  background: #d1d5db;
+  font-weight: bold;
+}
+
+table.report-table .row-line { background: #e0e7ff; font-weight: bold; }
+table.report-table .row-shift { background: #f3f4f6; }
+table.report-table .row-total { background: #fef9c3; font-weight: bold; }
+table.report-table .row-slot { }
+
+td.text-right { text-align: right; }
+td.alert-cell { background: #fee2e2; color: #991b1b; font-weight: bold; }
+
+@media print {
+  .no-print { display: none !important; }
+}
