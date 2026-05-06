@@ -3,7 +3,7 @@ const { getDb } = require('./index');
 function migrate() {
   const db = getDb();
 
-  // v1: 初期スキーマ（slot IN (1,2) 固定）
+  // v1: 初期スキーマ
   db.exec(`
     CREATE TABLE IF NOT EXISTS productions (
       id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,13 +15,9 @@ function migrate() {
       slot            INTEGER NOT NULL CHECK(slot >= 1),
       product_name    TEXT    NOT NULL DEFAULT '',
       kaiten_num      INTEGER NOT NULL DEFAULT 0,
-      rare_haki       INTEGER NOT NULL DEFAULT 0,
       kensa_num       INTEGER NOT NULL DEFAULT 0,
-      kbi_haki        INTEGER NOT NULL DEFAULT 0,
-      qrc_haki        INTEGER NOT NULL DEFAULT 0,
       mokushi_haki    INTEGER NOT NULL DEFAULT 0,
       kansei_num      INTEGER NOT NULL DEFAULT 0,
-      sairyu_num      INTEGER NOT NULL DEFAULT 0,
       created_at      TEXT    NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -73,17 +69,19 @@ function migrate() {
           slot            INTEGER NOT NULL CHECK(slot >= 1),
           product_name    TEXT    NOT NULL DEFAULT '',
           kaiten_num      INTEGER NOT NULL DEFAULT 0,
-          rare_haki       INTEGER NOT NULL DEFAULT 0,
           kensa_num       INTEGER NOT NULL DEFAULT 0,
-          kbi_haki        INTEGER NOT NULL DEFAULT 0,
-          qrc_haki        INTEGER NOT NULL DEFAULT 0,
           mokushi_haki    INTEGER NOT NULL DEFAULT 0,
           kansei_num      INTEGER NOT NULL DEFAULT 0,
-          sairyu_num      INTEGER NOT NULL DEFAULT 0,
           created_at      TEXT    NOT NULL DEFAULT (datetime('now'))
         );
 
-        INSERT INTO productions SELECT * FROM productions_v1;
+        INSERT INTO productions
+          (id, production_date, raw_date, submitted_at, line, shift, slot,
+           product_name, kaiten_num, kensa_num, mokushi_haki, kansei_num, created_at)
+        SELECT
+          id, production_date, raw_date, submitted_at, line, shift, slot,
+          product_name, kaiten_num, kensa_num, mokushi_haki, kansei_num, created_at
+        FROM productions_v1;
         DROP TABLE productions_v1;
 
         CREATE UNIQUE INDEX IF NOT EXISTS idx_productions_unique_slot
@@ -99,6 +97,54 @@ function migrate() {
     }
   } catch (err) {
     console.error('Migration v2 error (無視して続行):', err.message);
+  }
+
+  // v3: 不要なカラムを削除 (rare_haki, kbi_haki, qrc_haki, sairyu_num)
+  try {
+    const tableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='productions'").get();
+    if (tableInfo && tableInfo.sql && tableInfo.sql.includes('rare_haki')) {
+      db.exec(`
+        ALTER TABLE productions RENAME TO productions_v2;
+
+        CREATE TABLE productions (
+          id              INTEGER PRIMARY KEY AUTOINCREMENT,
+          production_date TEXT    NOT NULL,
+          raw_date        TEXT    NOT NULL,
+          submitted_at    TEXT    NOT NULL,
+          line            TEXT    NOT NULL CHECK(line IN ('1F','2F','3F')),
+          shift           TEXT    NOT NULL CHECK(shift IN ('1直','2直','3直')),
+          slot            INTEGER NOT NULL CHECK(slot >= 1),
+          product_name    TEXT    NOT NULL DEFAULT '',
+          kaiten_num      INTEGER NOT NULL DEFAULT 0,
+          kensa_num       INTEGER NOT NULL DEFAULT 0,
+          mokushi_haki    INTEGER NOT NULL DEFAULT 0,
+          kansei_num      INTEGER NOT NULL DEFAULT 0,
+          created_at      TEXT    NOT NULL DEFAULT (datetime('now'))
+        );
+
+        INSERT INTO productions
+          (id, production_date, raw_date, submitted_at, line, shift, slot,
+           product_name, kaiten_num, kensa_num, mokushi_haki, kansei_num, created_at)
+        SELECT
+          id, production_date, raw_date, submitted_at, line, shift, slot,
+          product_name, kaiten_num, kensa_num, mokushi_haki, kansei_num, created_at
+        FROM productions_v2;
+
+        DROP TABLE productions_v2;
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_productions_unique_slot
+          ON productions(production_date, line, shift, slot);
+        CREATE INDEX IF NOT EXISTS idx_productions_date
+          ON productions(production_date);
+        CREATE INDEX IF NOT EXISTS idx_productions_date_line_shift
+          ON productions(production_date, line, shift);
+        CREATE INDEX IF NOT EXISTS idx_productions_submitted_at
+          ON productions(submitted_at);
+      `);
+      console.log('DB migration v3: 不要なカラムを削除しました');
+    }
+  } catch (err) {
+    console.error('Migration v3 error (無視して続行):', err.message);
   }
 
   console.log('DB migration complete');

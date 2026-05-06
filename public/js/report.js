@@ -9,11 +9,11 @@
 
 const LINES = ['1F', '2F', '3F'];
 const SHIFTS = ['1直', '2直', '3直'];
-const NUM_COLS = ['kaiten_num', 'rare_haki', 'kensa_num', 'kbi_haki', 'qrc_haki', 'mokushi_haki', 'kansei_num', 'sairyu_num'];
+const NUM_COLS = ['kaiten_num', 'kensa_num', 'mokushi_haki', 'kansei_num'];
 const COL_LABELS = {
-  kaiten_num: '回転数', rare_haki: 'ラレ', kensa_num: '検査数',
-  kbi_haki: 'KBI破棄', qrc_haki: 'QRC破棄', mokushi_haki: '目視破棄',
-  total_defects: '合計破棄', kansei_num: '完成数', sairyu_num: '再流',
+  kaiten_num: '回転数', kensa_num: '検査数',
+  mokushi_haki: '目視破棄', kansei_num: '完成数',
+  total_defects: '合計破棄',
   defect_rate_display: '破棄率', unknown_count: '不明数',
 };
 

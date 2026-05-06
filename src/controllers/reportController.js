@@ -44,16 +44,12 @@ function daily(req, res, next) {
           const totals = slots.reduce((acc, s) => ({
             kensa_num: acc.kensa_num + s.kensa_num,
             total_defects: acc.total_defects + s.total_defects,
-            kbi_haki: acc.kbi_haki + s.kbi_haki,
-            qrc_haki: acc.qrc_haki + s.qrc_haki,
             mokushi_haki: acc.mokushi_haki + s.mokushi_haki,
             kansei_num: acc.kansei_num + s.kansei_num,
-            sairyu_num: acc.sairyu_num + s.sairyu_num,
             unknown_count: acc.unknown_count + s.unknown_count,
           }), {
-            kensa_num: 0, total_defects: 0, kbi_haki: 0,
-            qrc_haki: 0, mokushi_haki: 0, kansei_num: 0,
-            sairyu_num: 0, unknown_count: 0,
+            kensa_num: 0, total_defects: 0, mokushi_haki: 0,
+            kansei_num: 0, unknown_count: 0,
           });
 
           const rate = totals.kensa_num > 0

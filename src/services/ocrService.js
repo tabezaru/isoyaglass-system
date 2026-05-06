@@ -70,19 +70,13 @@ async function extractHandwrittenTable(imageBuffer, mimeType, filename = '') {
 
 以下の2ステップで解析し、JSONのみで返してください（他の文字は一切含めないこと）：
 
-【ステップ1 ラベル認識】「完成」「検査」「QRC」「KBI」「レアー」「再流」「目視」などのラベルと、その横・下の数字をセットで抽出する。
+【ステップ1 ラベル認識】「完成」「検査」「目視」などのラベルと、その横・下の数字をセットで抽出する。
 【ステップ2 全数字抽出】ラベルが見当たらない数字もすべてリストアップする。
 
 フィールド名の対応:
 kensa_num = 検査数
-rare_haki = レアー破棄
-kbi_haki = KBI破棄
-qrc_haki = QRC破棄
 mokushi_haki = 目視破棄（手書き）
 kansei_num = 完成数
-sairyu_num = 再流数
-
-{
   "numbers": [
     {
       "value": <数値（整数）>,
@@ -137,7 +131,7 @@ sairyu_num = 再流数
   // ログ用にkensa_numと合計破棄を推定
   const logKensa = result.numbers.find(n => n.field_guess === 'kensa_num')?.value ?? null;
   const logDefect = result.numbers
-    .filter(n => ['kbi_haki', 'qrc_haki', 'rare_haki'].includes(n.field_guess))
+    .filter(n => n.field_guess === 'mokushi_haki')
     .reduce((s, n) => s + (n.value || 0), 0);
 
   db.prepare(`

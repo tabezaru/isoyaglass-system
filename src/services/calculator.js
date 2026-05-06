@@ -4,13 +4,11 @@
 
 /**
  * 合計破棄数
- * @param {number} kbiHaki
- * @param {number} qrcHaki
  * @param {number} mokushiHaki
  * @returns {number}
  */
-function calcTotalDefects(kbiHaki, qrcHaki, mokushiHaki) {
-  return (kbiHaki || 0) + (qrcHaki || 0) + (mokushiHaki || 0);
+function calcTotalDefects(mokushiHaki) {
+  return (mokushiHaki || 0);
 }
 
 /**
@@ -42,7 +40,7 @@ function calcUnknownCount(kensaNum, totalDefects, kanseiNum) {
  * @returns {object} 元レコード + 派生フィールド
  */
 function enrichRecord(record) {
-  const totalDefects = calcTotalDefects(record.kbi_haki, record.qrc_haki, record.mokushi_haki);
+  const totalDefects = calcTotalDefects(record.mokushi_haki);
   const defectRate = calcDefectRate(totalDefects, record.kensa_num);
   const unknownCount = calcUnknownCount(record.kensa_num, totalDefects, record.kansei_num);
 

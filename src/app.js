@@ -134,13 +134,10 @@ app.get('/internal/pdf-data', (req, res, next) => {
           const t = slots.reduce((a, s) => ({
             kensa_num: a.kensa_num + s.kensa_num,
             total_defects: a.total_defects + s.total_defects,
-            kbi_haki: a.kbi_haki + s.kbi_haki,
-            qrc_haki: a.qrc_haki + s.qrc_haki,
             mokushi_haki: a.mokushi_haki + s.mokushi_haki,
             kansei_num: a.kansei_num + s.kansei_num,
-            sairyu_num: a.sairyu_num + s.sairyu_num,
             unknown_count: a.unknown_count + s.unknown_count,
-          }), { kensa_num:0, total_defects:0, kbi_haki:0, qrc_haki:0, mokushi_haki:0, kansei_num:0, sairyu_num:0, unknown_count:0 });
+          }), { kensa_num:0, total_defects:0, mokushi_haki:0, kansei_num:0, unknown_count:0 });
           t.defect_rate_display = t.kensa_num > 0 ? (t.total_defects / t.kensa_num * 100).toFixed(2) + '%' : '-';
           grid[line][shift].totals = t;
         }

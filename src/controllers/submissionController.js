@@ -6,12 +6,12 @@ const { messages } = require('../utils/japaneseErrors');
 const insertStmt = (db) => db.prepare(`
   INSERT INTO productions
     (production_date, raw_date, submitted_at, line, shift, slot,
-     product_name, kaiten_num, rare_haki, kensa_num,
-     kbi_haki, qrc_haki, mokushi_haki, kansei_num, sairyu_num)
+     product_name, kaiten_num, kensa_num,
+     mokushi_haki, kansei_num)
   VALUES
     (@production_date, @raw_date, @submitted_at, @line, @shift, @slot,
-     @product_name, @kaiten_num, @rare_haki, @kensa_num,
-     @kbi_haki, @qrc_haki, @mokushi_haki, @kansei_num, @sairyu_num)
+     @product_name, @kaiten_num, @kensa_num,
+     @mokushi_haki, @kansei_num)
 `);
 
 /**
@@ -33,7 +33,20 @@ function create(req, res, next) {
       return info.lastInsertRowid;
     }));
 
-    const rows = products.map((p, i) => ({
+    const filteredProducts = Array.isArray(products)
+      ? products.filter(p => {
+          const hasContent = (p.product_name || '').trim() !== '' ||
+            Number(p.kaiten_num) || Number(p.kensa_num) ||
+            Number(p.mokushi_haki) || Number(p.kansei_num);
+          return hasContent;
+        })
+      : [];
+
+    if (filteredProducts.length === 0) {
+      return res.status(400).json({ success: false, message: '少なくとも1つの瓶の項目を入力してください。' });
+    }
+
+    const rows = filteredProducts.map((p, i) => ({
       production_date: correctedDate,
       raw_date: production_date,
       submitted_at: submittedAt,
@@ -42,13 +55,9 @@ function create(req, res, next) {
       slot: p.slot || (i + 1),
       product_name: p.product_name || '',
       kaiten_num: Number(p.kaiten_num) || 0,
-      rare_haki: Number(p.rare_haki) || 0,
       kensa_num: Number(p.kensa_num) || 0,
-      kbi_haki: Number(p.kbi_haki) || 0,
-      qrc_haki: Number(p.qrc_haki) || 0,
       mokushi_haki: Number(p.mokushi_haki) || 0,
       kansei_num: Number(p.kansei_num) || 0,
-      sairyu_num: Number(p.sairyu_num) || 0,
     }));
 
     const ids = insertMany(rows);
@@ -123,22 +132,17 @@ function update(req, res, next) {
     db.prepare(`
       UPDATE productions SET
         product_name = @product_name,
-        kaiten_num = @kaiten_num, rare_haki = @rare_haki,
-        kensa_num = @kensa_num, kbi_haki = @kbi_haki,
-        qrc_haki = @qrc_haki, mokushi_haki = @mokushi_haki,
-        kansei_num = @kansei_num, sairyu_num = @sairyu_num
+        kaiten_num = @kaiten_num,
+        kensa_num = @kensa_num, mokushi_haki = @mokushi_haki,
+        kansei_num = @kansei_num
       WHERE id = @id
     `).run({
       id: req.params.id,
       product_name: p.product_name ?? existing.product_name,
       kaiten_num: Number(p.kaiten_num ?? existing.kaiten_num),
-      rare_haki: Number(p.rare_haki ?? existing.rare_haki),
       kensa_num: Number(p.kensa_num ?? existing.kensa_num),
-      kbi_haki: Number(p.kbi_haki ?? existing.kbi_haki),
-      qrc_haki: Number(p.qrc_haki ?? existing.qrc_haki),
       mokushi_haki: Number(p.mokushi_haki ?? existing.mokushi_haki),
       kansei_num: Number(p.kansei_num ?? existing.kansei_num),
-      sairyu_num: Number(p.sairyu_num ?? existing.sairyu_num),
     });
 
     const updated = db.prepare('SELECT * FROM productions WHERE id = ?').get(req.params.id);

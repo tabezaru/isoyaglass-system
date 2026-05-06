@@ -483,13 +483,9 @@ function updateMokushiSum(rowsContainer, sumDisplay, hiddenInput) {
 // 便 (ben) の入力行
 // ─────────────────────────────────────────
 const NUM_FIELDS = [
-  { name: 'rare_haki',    label: 'レアー破棄', important: false },
   { name: 'kensa_num',    label: '検査数',     important: true },
-  { name: 'kbi_haki',     label: 'KBI破棄',    important: false },
-  { name: 'qrc_haki',     label: 'QRC破棄',    important: false },
   { name: 'mokushi_haki', label: '目視破棄',   important: true },
   { name: 'kansei_num',   label: '完成数',     important: true },
-  { name: 'sairyu_num',   label: '再流数',     important: false },
 ];
 
 let benCount = 0;
@@ -551,10 +547,27 @@ function buildBenRow(benNum) {
   nameGroup.appendChild(selectWrap);
   row.appendChild(nameGroup);
 
+  // 回転数
+  const kaitenGroup = document.createElement('div');
+  kaitenGroup.className = 'form-group';
+  kaitenGroup.style.marginBottom = '12px';
+  const kaitenLabel = document.createElement('label');
+  kaitenLabel.textContent = '回転数';
+  const kaitenInput = document.createElement('input');
+  kaitenInput.type = 'number';
+  kaitenInput.name = `ben${benNum}_kaiten_num`;
+  kaitenInput.min = '0';
+  kaitenInput.value = '0';
+  kaitenInput.inputMode = 'numeric';
+  kaitenInput.addEventListener('input', updateTotals);
+  kaitenGroup.appendChild(kaitenLabel);
+  kaitenGroup.appendChild(kaitenInput);
+  row.appendChild(kaitenGroup);
+
   // 数値フィールド
   const grid = document.createElement('div');
   grid.className = 'form-grid';
-  grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(120px, 1fr))';
+  grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
 
   for (const field of NUM_FIELDS) {
     const group = document.createElement('div');
@@ -591,6 +604,7 @@ function buildBenRow(benNum) {
 }
 
 function addBen() {
+  if (benCount >= 3) return;
   benCount++;
   const container = document.getElementById('bensContainer');
   container.appendChild(buildBenRow(benCount));
@@ -621,18 +635,16 @@ function updateTotals() {
     return;
   }
 
-  let kensa = 0, kbi = 0, qrc = 0, mokushi = 0, kansei = 0;
+  let kensa = 0, mokushi = 0, kansei = 0;
 
   rows.forEach((row, i) => {
     const n = i + 1;
     kensa   += getNumByName(`ben${n}_kensa_num`);
-    kbi     += getNumByName(`ben${n}_kbi_haki`);
-    qrc     += getNumByName(`ben${n}_qrc_haki`);
     mokushi += getNumByName(`ben${n}_mokushi_haki`);
     kansei  += getNumByName(`ben${n}_kansei_num`);
   });
 
-  const totalDefects = kbi + qrc + mokushi;
+  const totalDefects = mokushi;
   const defectRate = kensa > 0 ? (totalDefects / kensa * 100).toFixed(1) + '%' : '-';
   const unknown = kensa - (totalDefects + kansei);
 
@@ -704,13 +716,9 @@ async function runHandwrittenOcr(fileInput, benRow, btn) {
 
 // OCRで認識できるフィールド一覧（ダイアログのドロップダウン用）
 const OCR_FIELDS = [
-  { key: 'rare_haki',    label: 'レアー破棄' },
   { key: 'kensa_num',    label: '検査数' },
-  { key: 'kbi_haki',     label: 'KBI破棄' },
-  { key: 'qrc_haki',     label: 'QRC破棄' },
   { key: 'mokushi_haki', label: '目視破棄' },
   { key: 'kansei_num',   label: '完成数' },
-  { key: 'sairyu_num',   label: '再流数' },
 ];
 
 /** ドロップダウンの <option> を生成 */
@@ -795,7 +803,10 @@ function closeOcrDialog() {
 // ─────────────────────────────────────────
 // 便追加ボタン
 // ─────────────────────────────────────────
-document.getElementById('addBenBtn').addEventListener('click', addBen);
+const addBenBtn = document.getElementById('addBenBtn');
+if (addBenBtn) {
+  addBenBtn.addEventListener('click', addBen);
+}
 
 // ─────────────────────────────────────────
 // フォーム送信
@@ -818,19 +829,25 @@ document.getElementById('submitForm').addEventListener('submit', async function 
   const products = [];
   rows.forEach((row, i) => {
     const n = i + 1;
-    products.push({
+    const product = {
       slot: n,
       product_name: getVal(`ben${n}_product_name`),
       kaiten_num: getNumByName(`ben${n}_kaiten_num`),
-      rare_haki:  getNumByName(`ben${n}_rare_haki`),
       kensa_num:  getNumByName(`ben${n}_kensa_num`),
-      kbi_haki:   getNumByName(`ben${n}_kbi_haki`),
-      qrc_haki:   getNumByName(`ben${n}_qrc_haki`),
       mokushi_haki: getNumByName(`ben${n}_mokushi_haki`),
       kansei_num: getNumByName(`ben${n}_kansei_num`),
-      sairyu_num: getNumByName(`ben${n}_sairyu_num`),
-    });
+    };
+
+    const hasContent = product.product_name !== '' || product.kaiten_num !== 0 || product.kensa_num !== 0 || product.mokushi_haki !== 0 || product.kansei_num !== 0;
+    if (hasContent) {
+      products.push(product);
+    }
   });
+
+  if (products.length === 0) {
+    showAlert('error', '少なくとも1つの瓶の項目を入力してください。');
+    return;
+  }
 
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
@@ -909,6 +926,8 @@ function esc(str) {
   await loadProducts();
   // 今日の日付
   document.getElementById('production_date').value = new Date().toISOString().slice(0, 10);
-  // 1便を初期表示
+  // 3便を初期表示
+  addBen();
+  addBen();
   addBen();
 })();

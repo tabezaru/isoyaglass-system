@@ -32,7 +32,7 @@ function validateSubmission(req, res, next) {
   } else {
     products.forEach((p, i) => {
       const label = `スロット${i + 1}`;
-      const numFields = ['kaiten_num', 'rare_haki', 'kensa_num', 'kbi_haki', 'qrc_haki', 'mokushi_haki', 'kansei_num', 'sairyu_num'];
+      const numFields = ['kaiten_num', 'kensa_num', 'mokushi_haki', 'kansei_num'];
       numFields.forEach(field => {
         const val = p[field];
         if (val !== undefined && val !== null && val !== '') {
